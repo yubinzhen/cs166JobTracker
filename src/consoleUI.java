@@ -10,11 +10,12 @@ public class ConsoleUI {
     private final Database db;
     private final Scanner input = new Scanner(System.in);
 
+    // store the database used by the console
     public ConsoleUI(Database db) {
         this.db = db;
     }
 
-    // main menu
+    // show the main menu until the user chooses to exit
     public void start() {
         System.out.println("Connected to PostgreSQL.");
 
@@ -47,7 +48,7 @@ public class ConsoleUI {
         }
     }
 
-    // menu shared by every database table
+    // show the available actions for the selected table
     private void tableMenu(TableInfo table) {
         while (true) {
             System.out.println(
@@ -98,7 +99,7 @@ public class ConsoleUI {
         }
     }
 
-    // search for a record
+    // ask for a column and search text then display the results
     private void search(TableInfo table) throws Exception {
         int number = chooseField(
             "Search by", table.columns
@@ -110,7 +111,7 @@ public class ConsoleUI {
         printRows(db.search(table, field, text));
     }
 
-    // add a record
+    // collect the values for a new record and save it after confirmation
     private void add(TableInfo table) throws Exception {
         System.out.println("\nAdd " + table.name + ":");
 
@@ -144,7 +145,7 @@ public class ConsoleUI {
         System.out.println("Record added successfully.");
     }
 
-    // update one field
+    // choose a field that can be edited and save the new value
     private void update(TableInfo table) throws Exception {
         List<String> editable = new ArrayList<>();
 
@@ -186,7 +187,7 @@ public class ConsoleUI {
         }
     }
 
-    // delete a record
+    // ask for the primary key and confirm before deleting the record
     private void delete(TableInfo table) throws Exception {
         LinkedHashMap<String, String> keys = askKeys(table);
 
@@ -203,7 +204,7 @@ public class ConsoleUI {
         }
     }
 
-    // ask for primary key values
+    // ask for the values that make up the primary key
     private LinkedHashMap<String, String> askKeys(
         TableInfo table
     ) {
@@ -217,7 +218,7 @@ public class ConsoleUI {
         return keys;
     }
 
-    // SQL reports menu
+    // let the user choose a report and display the results
     private void reportsMenu() {
         String[] names = {
             "Application history by user",
@@ -264,7 +265,7 @@ public class ConsoleUI {
         }
     }
 
-    // read and validate a field
+    // ask for a value until it passes the input checks
     private String readField(
         String field, boolean optional
     ) {
@@ -285,7 +286,7 @@ public class ConsoleUI {
                 continue;
             }
 
-            // check numeric IDs
+            // check numeric ids
             if (isNumericField(field)) {
                 try {
                     long number = Long.parseLong(value);
@@ -364,6 +365,7 @@ public class ConsoleUI {
         }
     }
 
+    // check whether the list contains the given value
     private boolean contains(
         String[] allowed, String value
     ) {
@@ -375,6 +377,7 @@ public class ConsoleUI {
         return false;
     }
 
+    // check whether the field expects a number
     private boolean isNumericField(String field) {
         return 
             field.equals("userID") ||
@@ -386,7 +389,7 @@ public class ConsoleUI {
             field.equals("requirementNo");
     }
 
-    // choose a field from a list
+    // show the field choices and return the selected index
     private int chooseField(
         String title, String[] fields
     ) {
@@ -403,6 +406,7 @@ public class ConsoleUI {
         ) - 1;
     }
 
+    // read a menu choice within the allowed range
     private int readChoice(
         String prompt, int min, int max
     ) {
@@ -425,11 +429,13 @@ public class ConsoleUI {
         }
     }
 
+    // check whether the user confirmed the action
     private boolean confirm(String message) {
         String answer = ask(message + " (y/n): ");
         return answer.equalsIgnoreCase("y");
     }
 
+    // show a prompt and read one line of input
     private String ask(String prompt) {
         System.out.print(prompt);
 
@@ -441,7 +447,7 @@ public class ConsoleUI {
         return input.nextLine().trim();
     }
 
-    // display results as a text table
+    // display the results as a text table
     private void printRows(
         List<LinkedHashMap<String, String>> rows
     ) {

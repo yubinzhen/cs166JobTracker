@@ -1,4 +1,5 @@
 public class Main {
+    // read the connection settings and start the console app
     public static void main(String[] args) {
         String url = System.getenv().getOrDefault(
             "DB_URL",

@@ -6,6 +6,7 @@ public class TableInfo {
     public final String[] keys;
     public final String[] optional;
 
+    // store the table name and its column rules
     public TableInfo(String name, String[] columns,
                      String[] keys, String[] optional) {
         this.name = name;
@@ -14,10 +15,12 @@ public class TableInfo {
         this.optional = optional;
     }
 
+    // check whether the field is part of the primary key
     public boolean isKey(String field) {
         return Arrays.asList(keys).contains(field);
     }
 
+    // check whether the field can be left blank
     public boolean isOptional(String field) {
         return Arrays.asList(optional).contains(field);
     }
