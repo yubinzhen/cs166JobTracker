@@ -64,3 +64,52 @@ java -cp "out:lib/postgresql-42.7.4.jar" Main
 ```
 
 The app uses `jdbc:postgresql://localhost:5432/jobtracking` by default. Set `DB_URL` if your database is at a different address. In the menu, enter `10` for reports or `0` to exit.
+
+## CS166 Server
+#### If you're running the application on the CS166 server.
+
+From the cs166JobTracker project directory:
+```
+mkdir -p out
+javac -d out src/*.java
+```
+
+Start your CS166 PostgreSQL server if it isn't already running:
+```
+cs166_db_start
+```
+Create the project database:
+(If the database already exists, skip this step.)
+```
+cs166_psql -p {PORT_#} postgres -c "CREATE DATABASE jobtracking_db;"
+```
+
+Run the main SQL schema file:
+```
+cs166_psql -p {PORT_#} jobtracking_test < sql/jobtracking.sql
+```
+
+This creates the nine tables needed by the application.
+
+Populate the database with sample records:
+```
+cs166_psql -p {PORT_#} jobtracking_test < sql/testdata.sql
+```
+
+Set the environment variables required by the Java application:
+```
+export DB_URL="jdbc:postgresql://localhost:{PORT_#}/jobtracking_test"
+export DB_USER="$(whoami)"
+unset DB_PASSWORD
+```
+Launch the Job Application Tracker:
+```
+java -cp "out:lib/*" Main
+```
+Exit the Java application by selecting:
+`0`
+
+To stop the PostgreSQL server when finished:
+```
+cs166_db_stop
+```
