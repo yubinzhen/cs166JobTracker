@@ -1,36 +1,29 @@
 # Job Tracker
 
-Job Tracker is a Java app you run in the terminal. It uses PostgreSQL to store job applications and run reports on them.
+Job Tracker is a Java terminal app for tracking job applications and running reports.
 
 ## Requirements
 
-- JDK 17 or newer with `java` and `javac` on your `PATH`
-- PostgreSQL running locally, with `psql` on your `PATH`. On Windows, look for `psql` in your PostgreSQL `bin` folder.
+- JDK 17 or newer
+- PostgreSQL with `psql` on your `PATH` (look in the PostgreSQL `bin` folder)
 
-The PostgreSQL JDBC driver comes with the project in `lib/`.
+The JDBC driver is already in `lib/`. Use the commands below for your computer. Run the database setup once. If the database already exists, skip the command that creates it. If the tables are already set up, skip the schema script too, since it deletes and recreates the app tables.
 
-Create the `jobtracking` database only once. If it already exists, skip the database creation command. If you've already set up the tables, go straight to **Compile and run**. Running the schema script again replaces the app's tables and deletes their data.
+A line marked **Optional sample data** loads example records for trying out the app.
 
 ## Windows
 
-### 1. Set up the database
-
-Open PowerShell in the project folder and run these two commands. If PostgreSQL asks for a password, use the one for your `postgres` account.
+Start PostgreSQL and open PowerShell in the project folder. Use your `postgres` password if prompted.
 
 ```powershell
 psql -h localhost -U postgres -d postgres -c "CREATE DATABASE jobtracking;"
 psql -h localhost -U postgres -d jobtracking -v ON_ERROR_STOP=1 -f sql/jobtracking.sql
+
+# Optional sample data
+# psql -h localhost -U postgres -d jobtracking -v ON_ERROR_STOP=1 -f sql/testdata.sql
 ```
 
-Want some data to try out the app? Run this after setting up the database.
-
-```powershell
-psql -h localhost -U postgres -d jobtracking -v ON_ERROR_STOP=1 -f sql/testdata.sql
-```
-
-### 2. Compile and run
-
-In the same PowerShell window, replace `your_postgres_password` with your password and run the commands below.
+Replace `your_postgres_password` with your password, then compile and run.
 
 ```powershell
 $env:DB_PASSWORD = "your_postgres_password"
@@ -41,9 +34,7 @@ java -cp "out;lib/postgresql-42.7.4.jar" Main
 
 ## macOS
 
-### 1. Set up the database
-
-If you're starting from scratch, install Homebrew and run these commands in Terminal. If you already have Java and PostgreSQL, make sure PostgreSQL is running and `createdb` and `psql` are on your `PATH`.
+If you need Java and PostgreSQL, install Homebrew first and run these commands in Terminal. If you already have both, start PostgreSQL and make sure `createdb` and `psql` are on your `PATH`.
 
 ```bash
 brew install --cask temurin@17
@@ -52,7 +43,7 @@ brew services start postgresql@16
 export PATH="$(brew --prefix postgresql@16)/bin:$PATH"
 ```
 
-Open the project folder in Terminal and create the database. This uses your Mac username for PostgreSQL. If you use a different database username, put it in `DB_USER`.
+Open the project folder in Terminal and set up the database. Change `DB_USER` if your PostgreSQL username differs from your Mac username.
 
 ```bash
 export DB_USER="$(whoami)"
@@ -64,9 +55,7 @@ psql -h localhost -U "$DB_USER" -d jobtracking -v ON_ERROR_STOP=1 -f sql/jobtrac
 # psql -h localhost -U "$DB_USER" -d jobtracking -v ON_ERROR_STOP=1 -f sql/testdata.sql
 ```
 
-### 2. Compile and run
-
-Keep using the same Terminal window. If your database has a password, set it first with `export DB_PASSWORD="your_postgres_password"`.
+Compile and run in the same Terminal window. If PostgreSQL asks for a password, set it with `export DB_PASSWORD="your_postgres_password"` before running the app.
 
 ```bash
 mkdir -p out
@@ -74,8 +63,4 @@ javac -encoding UTF-8 -cp "lib/postgresql-42.7.4.jar" -d out src/*.java
 java -cp "out:lib/postgresql-42.7.4.jar" Main
 ```
 
-## Using the app
-
-By default, the app uses `jdbc:postgresql://localhost:5432/jobtracking` and signs in as `postgres`. If your database uses a different address or username, set `DB_URL` or `DB_USER` before starting the app.
-
-When the menu appears, choose `1` to manage users, `10` to run SQL reports, or `0` to exit.
+The app uses `jdbc:postgresql://localhost:5432/jobtracking` by default. Set `DB_URL` if your database is at a different address. In the menu, enter `10` for reports or `0` to exit.
